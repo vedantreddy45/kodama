@@ -1,0 +1,17 @@
+Kodama • Ancient Forest
+Poly Haven (CC0, https://polyhaven.com/license)
+https://polyhaven.com/a/japanese_cedar_bark
+https://polyhaven.com/a/forest_ground_04
+https://polyhaven.com/a/brown_mud_leaves_01
+https://polyhaven.com/a/lichen_rock
+https://polyhaven.com/a/mossy_rock
+https://polyhaven.com/a/fern_02
+1K colour maps with ambient occlusion baked in, normal maps and fern geometry.
+Three.js r180, MIT. See THREE-LICENSE.txt.
+
+Deer walk by LostBoyz2078 (https://sketchfab.com/LostModels2025)
+https://sketchfab.com/3d-models/deer-walk-229ba6ba0d1e4811ab89382f74601e16
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Model and maps obtained from https://github.com/math-silva/threejs-introduction/tree/main/assets/deer_walk
+Packed as embedded glTF. Antlers hidden, coat recoloured, proportions adjusted and
+rig reposed and animated for a doe and fawn. No endorsement implied.

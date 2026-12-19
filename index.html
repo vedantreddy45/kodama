@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b130f" />
+    <link rel="icon" href="data:," />
+    <title>Kodama · The Ancient Forest</title>
+  </head>
+  <body>
+    <canvas
+      id="world"
+      aria-label="A forest trail in the mountains of Japan. Drag to look, use W A S D to walk."
+    ></canvas>
+    <div id="loader">K O D A M A</div>
+    <div id="hud">
+      <header>
+        <button id="chapter" title="Next scene" aria-label="Next scene">KODAMA <i></i> I</button>
+        <h1>The Ancient Forest</h1>
+      </header>
+      <nav aria-label="Forest controls">
+        <button id="play" title="Play the opening film (Space)" aria-label="Play film">
+          <svg viewBox="0 0 24 24">
+            <path fill="currentColor" stroke="none" d="M6 3L21 12 6 21Z" /></svg
+          ><span>Play film</span>
+        </button>
+        <button id="moon" title="Switch light (N)" aria-label="Moonlight" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" /></svg>
+        </button>
+        <button id="audio" title="Sound (M)" aria-label="Forest sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9H7L13 4V20L7 15H3Z" />
+            <path id="waves" d="M17 10L21 14M21 10L17 14" />
+          </svg>
+        </button>
+        <button id="full" title="Fullscreen (F)" aria-label="Fullscreen">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15" /></svg>
+        </button>
+        <button id="help" title="Controls (?)" aria-label="Controls">
+          <svg viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 1 6 3.5q-2 1-2 3M12 18v.5" /></svg>
+        </button>
+      </nav>
+    </div>
+    <dialog>
+      <button id="close" aria-label="Close">×</button>
+      <h2>Walking the trail</h2>
+      <p>
+        Drag to look around. On a touchscreen, slide on the left to walk and drag on the right to
+        look.
+      </p>
+      <dl>
+        <dt>Forest / fort / courtyard</dt>
+        <dd>1 / 2 / 3</dd>
+        <dt>Walk</dt>
+        <dd>W A S D</dd>
+        <dt>Look</dt>
+        <dd>Arrow keys</dd>
+        <dt>Play or pause</dt>
+        <dd>Space</dd>
+        <dt>Restart film</dt>
+        <dd>R</dd>
+        <dt>Day / night</dt>
+        <dd>N</dd>
+        <dt>Sound</dt>
+        <dd>M</dd>
+        <dt>Fullscreen</dt>
+        <dd>F</dd>
+        <dt>Hide controls</dt>
+        <dd>H</dd>
+      </dl>
+      <p>Tap the chapter number to change scenes. Start walking to take over the camera.</p>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

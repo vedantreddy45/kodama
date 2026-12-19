@@ -1,0 +1,21 @@
+node_modules/
+dist/
+renders/
+.vercel/
+.env
+.env.*
+*.log
+__pycache__/
+.DS_Store
+
+# Superseded cuts and local captures
+/ascent/
+/gate/
+/revised/
+/Kodama.html
+*.mp4
+!trail/Ancient-Forest-preview.mp4
+/trail/tools
+/trail/concepts
+/trail/review
+/trail/public

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kodama · Look development</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0e1513;
+      color: #f6f3e6;
+      max-width: 1540px;
+      margin: auto;
+      padding: 3vw;
+      font: 15px system-ui;
+    }
+    header,
+    footer,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font: normal clamp(26px, 3vw, 52px) Georgia;
+      letter-spacing: -0.035em;
+      margin: 0;
+    }
+    nav {
+      justify-content: flex-start;
+      gap: 8px;
+    }
+    button {
+      font: inherit;
+      border: 1px solid #f6f3e65c;
+      border-radius: 80px;
+      background: transparent;
+      color: inherit;
+      padding: 9px 18px;
+      cursor: pointer;
+    }
+    button[aria-pressed='true'] {
+      background: #f6f3e6;
+      color: #0e1513;
+    }
+    main {
+      margin: 22px 0 14px;
+      position: relative;
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      --split: 50%;
+    }
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #left {
+      clip-path: inset(0 calc(100% - var(--split)) 0 0);
+    }
+    i {
+      position: absolute;
+      top: 0;
+      left: var(--split);
+      height: 100%;
+      width: 2px;
+      background: white;
+    }
+    i:after {
+      content: '‹  ›';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translate(-50%, -50%);
+      font: 22px Georgia;
+      color: #111;
+      background: white;
+      padding: 5px;
+      width: 26px;
+      text-align: center;
+      border-radius: 100%;
+    }
+    input {
+      position: absolute;
+      opacity: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      cursor: ew-resize;
+    }
+    main:focus-within {
+      outline: 2px solid #eed3a4;
+    }
+    footer {
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+    select {
+      padding: 8px 12px;
+      font: inherit;
+      background: #18251f;
+      color: #f6f3e6;
+      border: 1px solid #f6f3e65c;
+      border-radius: 7px;
+    }
+    p {
+      color: #c1c5bb;
+    }
+  </style>
+  <header>
+    <h1>Kodama</h1>
+    <nav>
+      <button aria-pressed="false">Forest</button><button aria-pressed="false">First pass</button
+      ><button aria-pressed="false">Fortress</button><button aria-pressed="true">Waterfall</button
+      ><button aria-pressed="false">Koi</button>
+      <select id="reference" aria-label="Compare current render with">
+        <option value="concept">Original concept</option>
+        <option value="before">Previous render</option>
+      </select>
+    </nav>
+  </header>
+  <main>
+    <img id="right" src="waterfall.jpg" alt="Current waterfall render" />
+    <img id="left" src="../concepts/03-waterfall-sanctuary.png" alt="Original concept" />
+    <i></i><input type="range" min="0" max="100" value="50" aria-label="Comparison split" />
+  </main>
+  <footer><span>Original concept</span><span>Current render</span></footer>
+  <p>Drag across the frame or use the arrow keys to compare.</p>
+  <script>
+    const main = document.querySelector('main'),
+      range = document.querySelector('input'),
+      buttons = document.querySelectorAll('button')
+    range.oninput = () => main.style.setProperty('--split', range.value + '%')
+    const reference = document.querySelector('#reference')
+    const scenes = [
+      { image: 'forest', concept: '01-ancient-forest' },
+      { image: 'forest', before: 'first-pass.jpg', label: 'First pass' },
+      { image: 'fort', concept: '02-fallen-fortress', before: 'fort-before.jpg' },
+      { image: 'waterfall', concept: '03-waterfall-sanctuary', before: 'waterfall-before.jpg' },
+      { image: 'koi', before: 'koi-before.jpg' },
+    ]
+    let selected = 3
+    let preferred = 'concept'
+    function compare() {
+      const scene = scenes[selected]
+      const before = !scene.concept || (preferred === 'before' && scene.before)
+      reference.hidden = !scene.concept || !scene.before
+      reference.value = before ? 'before' : 'concept'
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === selected)))
+      const label = scene.label || (before ? 'Previous render' : 'Original concept')
+      document.getElementById('left').src = before
+        ? scene.before
+        : '../concepts/' + scene.concept + '.png'
+      document.getElementById('right').src = scene.image + '.jpg'
+      document.querySelector('footer span').textContent = label
+      document.getElementById('left').alt = label
+      document.getElementById('right').alt = 'Current ' + scene.image + ' render'
+    }
+    buttons.forEach(
+      (button, i) =>
+        (button.onclick = () => {
+          selected = i
+          compare()
+        }),
+    )
+    reference.onchange = () => {
+      preferred = reference.value
+      compare()
+    }
+    compare()
+  </script>
+</html>
