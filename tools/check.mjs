@@ -16,14 +16,16 @@ try {
   })
   await page.route('http://**', (r) => r.abort())
   await page.route('https://**', (r) => r.abort())
-  // The music element is offscreen. Observe actual playback as well as the HUD.
+  // Check the actual audio graph as well as the HUD.
   await page.addInitScript(() => {
-    const play = HTMLMediaElement.prototype.play
-    HTMLMediaElement.prototype.play = function () {
-      if (this instanceof HTMLAudioElement) window.testTrack = this
-      return play.call(this)
+    window.AudioContext = class extends AudioContext {
+      constructor(...args) {
+        super(...args)
+        window.testTrack = this
+      }
     }
   })
+  const audioState = (state) => page.waitForFunction((s) => window.testTrack?.state === s, state)
   await page.goto(pathToFileURL('Kodama.html').href)
   await page.waitForSelector('body[data-ready]', { timeout: 60000 })
   const press = (key) => page.keyboard.press(key)
@@ -101,20 +103,19 @@ try {
     await page.click('#play')
     assert.equal(await mode(), 'Pause')
     await page.waitForFunction(() => window.testTrack?.currentTime > 0.25)
-    assert.ok(await page.evaluate(() => Math.abs(window.testTrack.duration - 30) < 0.1))
     await press('Space')
     assert.equal(await mode(), 'Resume')
-    assert.ok(await page.evaluate(() => window.testTrack.paused))
+    await audioState('suspended')
     await press('Space')
-    await page.waitForFunction(() => !window.testTrack.paused)
+    await audioState('running')
     await press('Space')
     await page.keyboard.down('w')
     await page.waitForTimeout(760)
     await page.keyboard.up('w')
     assert.equal(await mode(), 'Replay')
-    assert.ok(await page.evaluate(() => window.testTrack.loop && !window.testTrack.paused))
+    await audioState('running')
     await press('m')
-    assert.ok(await page.evaluate(() => window.testTrack.paused))
+    await audioState('suspended')
     assert.equal(await page.getAttribute('#audio', 'aria-pressed'), 'false')
     await press('r')
     assert.equal(await mode(), 'Pause')
@@ -141,7 +142,7 @@ try {
     // Follow the same camera from the clearing through the gate.
     await page.setViewportSize({ width: 960, height: 540 })
     await press('r')
-    await page.waitForFunction(() => window.testTrack?.currentTime > 0.15 && !window.testTrack.loop)
+    await audioState('running')
     for (const title of ['The Ancient Forest', 'The Fallen Fortress', 'The Upper Courtyard']) {
       await page.waitForFunction(
         (title) => document.querySelector('h1').textContent === title,
@@ -155,9 +156,7 @@ try {
       null,
       { timeout: 20000 },
     )
-    assert.ok(
-      await page.evaluate(() => window.testTrack.paused && window.testTrack.currentTime > 29),
-    )
+    await audioState('suspended')
   }
   await page.goto(pathToFileURL('review/index.html').href)
   const labels = ['Forest', 'First pass', 'Fortress', 'Waterfall', 'Koi']

@@ -30,7 +30,7 @@ async function start() {
   const still = query.has('shot')
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(52, 1, 0.045, 166)
-  const sound = new Sound(assets)
+  const sound = new Sound()
   document.addEventListener('visibilitychange', () => sound.visibility())
   let scale = soft && !still ? 0.52 : Math.min(devicePixelRatio, 1.55)
   function resize() {
@@ -104,12 +104,13 @@ async function start() {
   function film(reset = false) {
     if (reset || walking || selected || cursor < 0 || cursor >= duration) {
       selected = false
+      sound.reset()
       cursor = time.value = 0
       running = true
       walking = false
       keys.clear()
     } else running = !running
-    if (running && !muted) sound.play(cursor)
+    if (running && !muted) sound.play()
     else sound.pause()
     controls()
   }
@@ -117,7 +118,7 @@ async function start() {
     if (walking) return
     walking = true
     running = false
-    if (!muted) sound.play(cursor < 0 || cursor === duration ? 0 : cursor, true)
+    if (!muted) sound.play()
     controls()
   }
   play.onclick = () => film()
@@ -128,8 +129,8 @@ async function start() {
   audio.onclick = () => {
     muted = sound.enabled
     if (muted) sound.mute()
-    else if (running) sound.play(cursor)
-    else if (walking || cursor < 0 || selected || cursor >= duration) sound.play(0, true)
+    else if (running) sound.play()
+    else if (walking || cursor < 0 || selected || cursor >= duration) sound.play()
     else sound.enabled = true
     controls()
   }
@@ -149,6 +150,7 @@ async function start() {
     cursor = [-1, fortView, duration][chapter]
     time.value = Math.max(0, cursor)
     sound.pause()
+    sound.reset()
     keys.clear()
     controls()
   }
@@ -281,8 +283,13 @@ async function start() {
     time.value += dt
     if (walking) move(dt)
     if (running) {
+      for (const cue of [2.04, 17.38, 26.65]) {
+        if (cursor < cue && cursor + dt >= cue) sound.bell()
+      }
+      for (const cue of [4.73, 8.44, 12.71]) {
+        if (cursor < cue && cursor + dt >= cue) sound.note(784, 783, 0, 2.44, 0.019, -0.44)
+      }
       cursor = Math.min(cursor + dt, duration)
-      sound.sync(cursor)
       if (cursor >= duration) {
         sound.pause()
         running = false
@@ -291,6 +298,7 @@ async function start() {
       }
     }
     night.value += limit(goal - night.value, -dt * 0.52, dt * 0.52)
+    sound.ambience(time.value, night.value)
     render()
     if (elapsed > 0) {
       total += elapsed
