@@ -2,7 +2,11 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 const read = (name) => readFileSync('dist/' + name, 'utf8')
 const files = {}
 for (const name of readdirSync('public/assets')) {
-  const mime = name.endsWith('gltf') ? 'model/gltf+json' : 'image/webp'
+  const mime = name.endsWith('.mp3')
+    ? 'audio/mpeg'
+    : name.endsWith('gltf')
+      ? 'model/gltf+json'
+      : 'image/webp'
   files['./assets/' + name] =
     'data:' + mime + ';base64,' + readFileSync('dist/assets/' + name).toString('base64')
 }

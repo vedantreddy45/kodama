@@ -1,3 +1,4 @@
+import { Canopy } from './canopy'
 import { clearingRoots } from './roots'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -250,6 +251,7 @@ export function forest(scene: T.Group) {
   lantern(1.016, -5.35, 0.29, -0.31, 1.04)
   lantern(-2.15, -12, -0.12, 0.74, 0.73)
   lantern(path(-17.5) + 1.1, -17.5, 0.14, -0.43, 0.78)
+  const crowns = new Canopy()
   // Fluted trunks, with a varying silhouette and branching buttresses.
   function cedar(x: number, z: number, r: number, hero = false) {
     const close = hero || (abs(x) < 7 && z > -21 && z < 3)
@@ -269,16 +271,20 @@ export function forest(scene: T.Group) {
         0.055 * sin(5 * a + b * 0.45)
       const radius =
         r * (1 - 0.39 * t * t + flute + 0.48 * Math.exp(-b / r) * (1 + sin(a * 7 + phase) * 0.61))
+      const taper = 1 - 0.987 * smooth((b / h - 0.58) / 0.42)
       return [
-        x + radius * cos(a) + dx * t * t,
+        x + radius * taper * cos(a) + dx * t * t,
         y + b,
-        z - radius * sin(a) + dz * t * t,
+        z - radius * taper * sin(a) + dz * t * t,
         u * Math.ceil(4.6 * r),
         b * 0.315 + phase,
         0.67 + 0.48 * smooth(b / r) + flute * 1.62,
       ]
     })
-    if (z > -19.6 || abs(x) > 7.3) batch.add(trunk)
+    if (z > -19.6 || abs(x) > 7.3) {
+      batch.add(trunk)
+      crowns.add(x, y, z, dx, dz, h, r)
+    }
     shadow(x, z, 2.6 * r, 2.6 * r)
     if (!close || r < 0.46 || z < -19.6) return
     function root(a: number, length: number, width: number, fork = 0) {
@@ -339,6 +345,7 @@ export function forest(scene: T.Group) {
   }
   bark.flush(scene)
   distant.flush(scene)
+  cluster(1901, () => crowns.flush(scene))
   return (seconds: number, night: number) => {
     lights.forEach((light, i) => {
       const a = Math.max(night, smooth((seconds - [4.73, 8.44, 12.71][i]) / 0.4))

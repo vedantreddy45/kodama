@@ -1,3 +1,4 @@
+import { Canopy } from './canopy'
 import { oldCedar, limb as growLimb } from './cedar'
 import { keepRoots } from './roots'
 import * as T from 'three'
@@ -628,6 +629,7 @@ export function fortress(scene: T.Scene) {
     granite.flush(court)
     paper.flush(court)
   })
+  const treetops = new Canopy()
   for (let i = 0; i < 19; i++) {
     const side = i % 2 ? 1 : -1,
       z = rand(-30, -18),
@@ -637,12 +639,14 @@ export function fortress(scene: T.Scene) {
       rand(0.55, 1.08),
       0.28,
     )
+    treetops.add(x, 0, z, side * 2.5, 0, 20, 0.6)
     for (let k = 0; k < 4; k++) crown(x, rand(8, 19), z, rand(2.4, 5), 10)
   }
   // High cedar boughs frame the masonry throughout the climb.
   cluster(5901, () => {
     for (const side of [-1, 1]) {
       const x = side * 9.75
+      treetops.add(x, 0, -34, side, 0, 24, 0.84)
       limb([point(x, -34, -1.3), v(x, 10, -34), v(x + side, 24, -34)], 0.78, 0.39)
       for (let j = 0; j < 9; j++) {
         const h = 11 + j * 1.24,
@@ -662,6 +666,7 @@ export function fortress(scene: T.Scene) {
       }
     }
   })
+  cluster(1901, () => treetops.flush(court))
   // Fallen coping and the smashed corner of the plaster gallery.
   for (let i = 0; i < 75; i++) {
     const x = rand(-5.23, -0.42),
@@ -899,7 +904,14 @@ export function sky(scene: T.Scene) {
     col=mix(col,vec3(.63,.61,.66),smoothstep(.35,.57,clouds))+halo*vec3(.185,.098,.026)-smoothstep(.49,.7,clouds)*vec3(.22,.214,.15);
     float a=atan(r.x,-r.z);
     for(int i=0;i<4;i++){
-     float j=float(i),height=fbm(vec2(a*4.,j*27.))*.39+.12-j*.051;
+     float j=float(i);
+     float ridge=fbm(vec2(a*4.,j*27.));
+     // Cross the azimuth wrap on a continuous second noise interval.
+     if(abs(a)>2.32){
+       float back=atan(-r.x,r.z);
+       ridge=mix(ridge,fbm(vec2(back*4.,j*27.+11.)),smoothstep(2.32,2.96,abs(a)));
+     }
+     float height=ridge*.39+.12-j*.051;
      if(r.y<height)col=mix(vec3(.59,.62,.68),vec3(.086,.167,.17),j*.26)+.16*smoothstep(.0,.14,height-r.y);
     }
     col=mix(col,vec3(.24,.35,.36),1.-smoothstep(13.,21.,-cameraPosition.z));

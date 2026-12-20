@@ -31,7 +31,14 @@ if (!process.env.ENCODE_ONLY) {
         console.error(m.text())
       }
     })
-    await page.goto(pathToFileURL('Kodama.html').href + (night ? '?shot=0&night' : '?shot=0'))
+    const url = pathToFileURL('Kodama.html')
+    url.searchParams.set('shot', '0')
+    if (night) url.searchParams.set('night', '1')
+    if (samples.length && process.env.YAW) {
+      url.searchParams.set('yaw', process.env.YAW)
+      url.searchParams.set('pitch', process.env.PITCH || '0')
+    }
+    await page.goto(url.href)
     await page.waitForSelector('body[data-ready]', { timeout: 60000 })
     console.log(
       await page.evaluate(() => {
@@ -44,7 +51,10 @@ if (!process.env.ENCODE_ONLY) {
       end = Number(process.env.FRAME_END || frames)
     for (let i = start; i < (samples.length || end); i++) {
       const seconds = samples.length ? samples[i] : i / fps
-      const file = temp + (samples.length ? '/shot-' + seconds : '/f' + i) + '.jpg'
+      const file =
+        temp +
+        (samples.length ? (process.env.YAW ? '/look-' : '/shot-') + seconds : '/f' + i) +
+        '.jpg'
       if (process.env.RESUME && existsSync(file)) continue
       const jpeg = await page.evaluate((t) => {
         window.dispatchEvent(new CustomEvent('kodama-shot', { detail: t }))

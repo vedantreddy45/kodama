@@ -12,7 +12,7 @@ Save the offline player as `Kodama.html`, open it in a browser with hardware-acc
 
 A watchman once lit the mountain path for lost travellers. After the rain his bell still rings. A doe looks uphill. Stone lanterns light the route from the clearing to the ruined keep.
 
-The camera follows a single continuous route. The chapter names mark positions along it.
+The camera follows a single continuous route. Look back from the top to see the [cedar canopy](trail/Cedar-Canopy.jpg). The chapter names mark positions along it.
 
 | Seconds | Camera |
 | --- | --- |
@@ -38,6 +38,7 @@ Use Node 22.12+ and npm. Run `npm ci`, then `npm run dev`. Run `npm run portable
 For film export, install Chrome, FFmpeg with libx264 and Python with NumPy. Set PYTHON if the interpreter is outside PATH. Run `npm run film` after building the portable file. This writes 720 JPEGs and a stereo mix to renders and replaces both MP4s. Allow roughly 1.5 GB of scratch space. The high-bitrate master is excluded from Git. Use `NIGHT=1 npm run film` to render a separate `Kodama-Night.mp4` with its own frame directory and the same camera path.
 
 - `node tools/render.mjs 0 2.45 9 18.6 30` captures individual stills in renders.
+- `YAW=3.14 PITCH=0.63 WIDTH=1154 node tools/render.mjs 26` checks the treetops looking back from the gate. Angles are in radians.
 - `CAPTURE_ONLY=1 FRAME_START=0 FRAME_END=240 node tools/render.mjs` captures a range with an exclusive end frame. Use `RESUME=1` to skip existing frames from the same build.
 - `ENCODE_ONLY=1 node tools/render.mjs` builds the soundtrack and both films from a complete frame set.
 
@@ -48,6 +49,6 @@ For film export, install Chrome, FFmpeg with libx264 and Python with NumPy. Set 
 - [Fortress](src/fort.ts) places the keep and its surroundings. [Cedar](src/cedar.ts) sweeps fluted cross sections along individual limbs. Staggered branch joints, broad collars and a shared bark shader connect the crown to the roots.
 - In the previous edition, [Sanctuary](src/sanctuary.ts) builds the shrine, layered cliff, wet bank and underwater gravel. [Bridge](src/bridge.ts) follows a curved deck with a collapsed span, torn joists, tilted piles and vegetation.
 - [Water](src/water.ts) combines a mirrored camera view with a second view of the underwater scene. Surface ripples distort both views, and the depth of the bed and swimmers controls colour absorption. The cascade uses falling ribbons and spray particles. [Koi](src/koi.ts) builds seven fish with individual markings, translucent fins and separate swimming paths.
-- Browser audio starts on interaction. The exported film uses a separately synthesized mix.
+- The [original score](tools/soundtrack.py) uses synthesized plucked strings, bamboo flute, low drums and bells. The browser plays [the score](public/assets/bell-trail.mp3) on interaction. To regenerate it, run `python3 tools/soundtrack.py score.wav` then `ffmpeg -i score.wav -b:a 192k public/assets/bell-trail.mp3` before building.
 
 See [asset credits](public/CREDITS.txt) and the [Three.js license](public/THREE-LICENSE.txt). The concept images serve as visual references only. The MP4 comment metadata includes the asset credits.

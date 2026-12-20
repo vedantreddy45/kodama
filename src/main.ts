@@ -30,7 +30,8 @@ async function start() {
   const still = query.has('shot')
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(52, 1, 0.045, 166)
-  const sound = new Sound()
+  const sound = new Sound(assets)
+  document.addEventListener('visibilitychange', () => sound.visibility())
   let scale = soft && !still ? 0.52 : Math.min(devicePixelRatio, 1.55)
   function resize() {
     renderer.setPixelRatio(Math.min(scale, 2048 / innerWidth))
@@ -103,19 +104,20 @@ async function start() {
   function film(reset = false) {
     if (reset || walking || selected || cursor < 0 || cursor >= duration) {
       selected = false
-      cursor = time.value = sound.nextBird = 0
+      cursor = time.value = 0
       running = true
       walking = false
       keys.clear()
     } else running = !running
-    if (!muted && !sound.enabled) sound.start()
+    if (running && !muted) sound.play(cursor)
+    else sound.pause()
     controls()
   }
   function walk() {
     if (walking) return
     walking = true
     running = false
-    if (!muted && !sound.enabled) sound.start()
+    if (!muted) sound.play(cursor < 0 || cursor === duration ? 0 : cursor, true)
     controls()
   }
   play.onclick = () => film()
@@ -124,8 +126,11 @@ async function start() {
     controls()
   }
   audio.onclick = () => {
-    sound.toggle()
-    muted = !sound.enabled
+    muted = sound.enabled
+    if (muted) sound.mute()
+    else if (running) sound.play(cursor)
+    else if (walking || cursor < 0 || selected || cursor >= duration) sound.play(0, true)
+    else sound.enabled = true
     controls()
   }
   el('full').onclick = () =>
@@ -143,7 +148,7 @@ async function start() {
     selected = chapter !== 0
     cursor = [-1, fortView, duration][chapter]
     time.value = Math.max(0, cursor)
-    sound.nextBird = time.value + 2
+    sound.pause()
     keys.clear()
     controls()
   }
@@ -226,6 +231,11 @@ async function start() {
   function render() {
     const seconds = Math.max(0, cursor)
     if (!walking) frame(camera, seconds)
+    if (still && query.has('yaw')) {
+      camera.rotation.set(Number(query.get('pitch')), Number(query.get('yaw')), 0, 'YXZ')
+      camera.fov = 52
+      camera.updateProjectionMatrix()
+    }
     const t = time.value,
       n = night.value
     deer(t + 3.6, 1, smooth((seconds - 3.59) / 1.46))
@@ -271,21 +281,16 @@ async function start() {
     time.value += dt
     if (walking) move(dt)
     if (running) {
-      for (const cue of [2.04, 17.38, 26.65]) {
-        if (cursor < cue && cursor + dt >= cue) sound.bell()
-      }
-      for (const cue of [4.73, 8.44, 12.71]) {
-        if (cursor < cue && cursor + dt >= cue) sound.note(784, 783, 0, 2.44, 0.019, -0.44)
-      }
       cursor = Math.min(cursor + dt, duration)
+      sound.sync(cursor)
       if (cursor >= duration) {
+        sound.pause()
         running = false
         walking = false
         controls()
       }
     }
     night.value += limit(goal - night.value, -dt * 0.52, dt * 0.52)
-    sound.ambience(time.value, night.value)
     render()
     if (elapsed > 0) {
       total += elapsed
